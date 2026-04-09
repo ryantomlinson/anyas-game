@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terminal Pixel Portrait</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0c0c14;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Courier New', monospace;
+    }
+    .terminal {
+      background: #16161e;
+      border-radius: 12px;
+      box-shadow: 0 0 60px rgba(0,180,255,0.1), 0 8px 40px rgba(0,0,0,0.6);
+      overflow: hidden;
+      border: 1px solid #2a2a3a;
+    }
+    .terminal-bar {
+      background: #1e1e2e;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #2a2a3a;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; }
+    .dot-yellow { background: #ffbd2e; }
+    .dot-green { background: #28c840; }
+    .terminal-title {
+      color: #666;
+      font-size: 12px;
+      margin-left: 12px;
+      letter-spacing: 0.5px;
+    }
+    .terminal-body {
+      padding: 16px 20px 20px;
+    }
+    .prompt {
+      color: #28c840;
+      font-size: 12px;
+      margin-bottom: 6px;
+      font-family: 'Courier New', monospace;
+    }
+    .prompt .path { color: #5a9fd4; }
+    .prompt .cmd { color: #ccc; }
+    #art {
+      font-family: 'Courier New', Consolas, 'Liberation Mono', monospace;
+      font-size: 4px;
+      line-height: 4.5px;
+      letter-spacing: 0.5px;
+      white-space: pre;
+      display: inline-block;
+      margin: 4px 0;
+    }
+    .cursor-line {
+      color: #28c840;
+      font-size: 12px;
+      margin-top: 10px;
+      font-family: 'Courier New', monospace;
+    }
+    .cursor-line .blink {
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+    .info {
+      color: #555;
+      font-size: 11px;
+      margin-top: 6px;
+      font-family: 'Courier New', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="dot dot-red"></div>
+      <div class="dot dot-yellow"></div>
+      <div class="dot dot-green"></div>
+      <span class="terminal-title">portrait@terminal ~ pixel-art</span>
+    </div>
+    <div class="terminal-body">
+      <div class="prompt"><span class="path">~/portraits</span> $ <span class="cmd">cat selfie.ansi</span></div>
+      <div id="art"></div>
+      <div class="cursor-line"><span class="path">~/portraits</span> $ <span class="blink">_</span></div>
+    </div>
+  </div>
+
+<script>
+// Rich color palette for the portrait
+const P = {
+  // Background (light studio backdrop)
+  '.': '#c0c0c0',
+  ',': '#b0b0b0',
+  ';': '#a8a8a8',
+  // Hair
+  'V': '#14100c', // very dark hair
+  'H': '#2c2018', // dark hair
+  'h': '#3e3028', // medium dark hair
+  'i': '#504038', // medium hair
+  'l': '#625048', // hair edge/highlight
+  // Skin tones
+  'S': '#e4b890', // skin base
+  's': '#d4a87c', // skin mid shadow
+  'd': '#c09468', // skin dark shadow
+  'F': '#ecc8a8', // forehead highlight
+  'f': '#e8c0a0', // skin light
+  'u': '#dab088', // skin warm
+  'a': '#c8a078', // skin amber shadow
+  // Eyes & Glasses
+  'G': '#222222', // glasses frame
+  'g': '#333333', // glasses frame lighter
+  'L': '#8898ac', // lens tint
+  'W': '#e4e4e8', // eye white
+  'w': '#d0d0d4', // eye white shadow
+  'E': '#4a6040', // iris
+  'P': '#141414', // pupil
+  'O': '#384830', // iris dark
+  // Nose
+  'n': '#c89468', // nose shadow
+  'N': '#d8a478', // nose highlight
+  // Beard
+  'b': '#6a4c30', // beard mid
+  'B': '#7c5c40', // beard light
+  'q': '#583c20', // beard dark
+  'Q': '#4a3018', // beard very dark
+  // Mouth
+  'm': '#b07060', // lips
+  'M': '#a06050', // lip shadow
+  'T': '#e8e0d4', // teeth
+  // Jacket
+  'J': '#c8bc9c', // jacket base
+  'j': '#b4a888', // jacket shadow
+  'k': '#a09474', // jacket dark shadow
+  'K': '#d8ccb0', // jacket highlight
+  'Y': '#948868', // jacket fold dark
+  // Shirt
+  'R': '#e0a0b0', // pink shirt
+  'r': '#d090a0', // pink shirt shadow
+  // Collar
+  'Z': '#bca888', // collar
+  'z': '#a89878', // collar shadow
+  // Ear
+  'e': '#d4a480', // ear
+  // Neck
+  'c': '#c09878', // neck shadow
+};
+
+// Portrait pixel data - carefully crafted to match the photo
+// Man with styled dark hair, glasses, short beard, beige jacket, pink polo
+const art = [
+"...................................................",
+"...................................................",
+"...................................................",
+"................VVHHHHHHHhh.........................",
+"..............VHHHHHHHHHHHHhi.......................",
+"............VHHHHHHHHHHHHHHHhi.....................",
+"...........VHHHHHHHHHHHHHHHHHhi....................",
+"..........VVHHHHHHHHHHHHHHHHHHh....................",
+".........VHHHHHHHHHHHHHHHHHHHHhi...................",
+"........VHHHHHHHHHHHHHHHHHHHHHhi...................",
+"........VHHHHHHHHHHHHHHHHHHHHHHh...................",
+".......VHHHHHHHHHHHHHHHHHHHHHHHh...................",
+".......HHHHHHHHHHHHHHHHHHHHHHHHh...................",
+"......hHHHHHHHHHHHHHHHHHHHHHHHhh...................",
+"......hHHHHHHHHHHHHHHHHHHHHHHHhh...................",
+"......hHHHHHhhilllllllllllihhHHh....................",
+"......hHHHhiSSSSSSSSSSSSSSSSiHHh...................",
+".....hHHHhiSSSSSSSSSSSSSSSSSShHh...................",
+".....hHHHiSSSSSSSSSSSSSSSSSSShHh...................",
+".....hHHhSSSSSSSSSSSSSSSSSSSSiHh...................",
+"......HhSSSSSFFFFFFFFFFFFSSSSShl...................",
+"......hSSSSFFFFFFFFFFFFFFFSSSSS,....................",
+".....eSSSSSFFFFFFFFFFFFFFFSSSSSe....................",
+".....sSSSFFFFFFFFFFFFFFFFFFSSSSs....................",
+".....sSSSFFFFFFFFFFFFFFFFFFSSSSs....................",
+".....sdsSSSSSSSSSSSSSSSSSSSSSds.....................",
+".....sGGGGGGGGGGSSSSSSGGGGGGGGGGs..................",
+"....sGGLLLwWEPWGGSSSSGGWPEWwLLLGGs.................",
+"....sGLLwWWWWWWWGSSSSGGWWWWWWWwLGGs.................",
+"....sGLwWWWWWWWWGfSSfGWWWWWWWWwLGGs................",
+"....sGLLwWWWWWwLGfSSfGLwWWWWWwLLGG,.................",
+".....GGGGGGGGGGGGSSSsGGGGGGGGGGGG..................",
+".....sSSSSSSSSSSSSSnSSSSSSSSSSSs....................",
+".....sSSSSSSSSSSSSSnnSSSSSSSSSSSs...................",
+"......SSSSSSSSSSSSSnnnSSSSSSSSSSS...................",
+"......SSSSSSSSSSSSSNnNSSSSSSSSS,....................",
+"......,SSSSSSSSSSSSNnNSSSSSSSSS,....................",
+".......sSSSSSSSSSSSnnSSSSSSSSS.,....................",
+".......sBSSSSSSSSSSnnSSSSSSSSSB,....................",
+"........bBBSSSSSSSSnSSSSSSSSBBb.....................",
+"........bBBSSSSSSSSSSSSSSSSBBb......................",
+".........bBBSSSSsssssSSSSSBBb.......................",
+".........bBBSSSSmmmmmSSSSBBbb.......................",
+"..........bBBSSSmMmMmSSSBBbb.......................",
+"..........bbBBSSSTTTSSSSBBb.........................",
+"...........bbBBSSMmMSSBBBb..........................",
+"...........qbbBBSSSSSBBbbq..........................",
+"............qbbbBSSSSbbbbq..........................",
+"............qqbbbbbbbbbbq...........................",
+".............qqbbbbbbbqqc...........................",
+"..............cqbbbbbqcc............................",
+"..............ccqbbbqqc.............................",
+"...............cdSSSSdc.............................",
+"...............cSSSSSSc.............................",
+"..............cSSSSSSSSc............................",
+".............dSSSSSSSSSSd...........................",
+"............kJZZZZRRRRZZZJk.........................",
+"...........kJJZZZRRRRRRZZZJJk.......................",
+"..........kJJJZZRRRRRRRRZZJJJk.....................",
+".........kJJJJZZRRRRRRRRZZJJJJk....................",
+"........kJJJJJJJJJJJJJJJJJJJJJJk...................",
+".......kJJJJJJJJJJJJJJJJJJJJJJJk...................",
+"......kJJJJJJJJJJJJJJJJJJJJJJJJjk..................",
+".....kJJJJJJJJJJJJJJJJJJJJJJJJJjk..................",
+"....kJJJJJJKKJJJJJJJJJJJKKJJJJJjk..................",
+"...kJJJJJJJKKJJJJJJJJJJJKKJJJJJJjk.................",
+"..kJJJJJJJJJJJJJJJJJJJJJJJJJJJJJjk.................",
+"..jJJJJJJJJJJJJJJJJJJJJJJJJJJJJJjk,................",
+".jJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJjk,................",
+];
+
+const container = document.getElementById('art');
+let html = '';
+
+for (let y = 0; y < art.length; y++) {
+  const row = art[y];
+  for (let x = 0; x < row.length; x++) {
+    const ch = row[x];
+    const color = P[ch] || '#888888';
+    html += '<span style="color:' + color + '">\u2588</span>';
+  }
+  html += '\n';
+}
+
+container.innerHTML = html;
+</script>
+</body>
+</html>
